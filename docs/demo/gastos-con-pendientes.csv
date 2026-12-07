@@ -1,0 +1,9 @@
+Fecha,Descripción,Valor,Tipo de gasto
+2026-10-03,Café de la esquina,18000,NO_NECESARIO
+,Domicilio,25000,NECESARIO
+2026-10-04,,32000,NECESARIO
+2026-10-06,Taxi nocturno,abc,NO_NECESARIO
+2026-10-07,Regalo cumpleaños,85000,
+2026-10-09,Salida al cine,45000,OCIO
+2026-10-03,Café de la esquina,18000,NO_NECESARIO
+2026-10-11,Parqueadero,,NECESARIO

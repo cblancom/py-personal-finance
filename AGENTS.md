@@ -15,7 +15,7 @@ Stack:
 - Pruebas: pytest (backend), Vitest + Testing Library (frontend).
 - Calidad backend: ruff. Calidad frontend: ESLint + TypeScript.
 
-`legacy/` contiene una implementación anterior. Está fuera de alcance: no se modifica, no se importa y no se usa como base de código.
+`legacy/` no forma parte de este checkout. Si existe localmente, está ignorado por Git y queda fuera de alcance: no se modifica, no se importa y no se usa como base de código.
 
 ## 2. Estado actual
 
@@ -35,31 +35,7 @@ project-root/
 ├── .dockerignore
 ├── specs/
 │   ├── README.md
-│   ├── 001-fundaciones/
-│   │   ├── spec.md
-│   │   ├── plan.md
-│   │   └── tasks.md
-│   ├── 002-api-ingresos/
-│   │   ├── spec.md
-│   │   ├── plan.md
-│   │   └── tasks.md
-│   ├── 003-api-gastos/
-│   │   ├── spec.md
-│   │   ├── plan.md
-│   │   └── tasks.md
-│   ├── 004-api-resumen/
-│   │   ├── spec.md
-│   │   ├── plan.md
-│   │   └── tasks.md
-│   ├── 005-interfaz-mvp/
-│   │   ├── spec.md
-│   │   ├── plan.md
-│   │   └── tasks.md
-│   ├── 006-entrega-docker/
-│   │   ├── spec.md
-│   │   ├── plan.md
-│   │   └── tasks.md
-│   └── 007-importacion-movimientos/
+│   └── NNN-nombre-funcionalidad/
 │       ├── spec.md
 │       ├── plan.md
 │       └── tasks.md
@@ -87,7 +63,14 @@ project-root/
 │   │   └── utils/
 │   ├── package.json
 │   └── package-lock.json
+├── docs/
+│   ├── API.md
+│   ├── OPERACION.md
+│   ├── DESARROLLO.md
+│   ├── demo/
+│   └── images/
 ├── scripts/
+│   ├── seed_demo.py
 │   └── smoke.sh
 └── docker/
     ├── Dockerfile.api
@@ -161,6 +144,16 @@ WEB_PORT=3001 ./scripts/smoke.sh
 ```
 
 `down -v` elimina el volumen de producción y requiere autorización explícita.
+
+### Datos de ejemplo
+
+Con la aplicación levantada y una base de demostración:
+
+```bash
+python3 scripts/seed_demo.py
+```
+
+El script usa la API en `http://127.0.0.1:3001` por defecto, se niega a ejecutarse si ya hay movimientos o pendientes y no debe usarse sobre datos reales. Consulta `docs/DESARROLLO.md` para las opciones.
 
 ### Verificación mínima antes de terminar una tarea
 
