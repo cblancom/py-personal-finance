@@ -24,9 +24,12 @@ node_modules/
 dist/
 coverage/
 
-# Logs y sistema
+# Logs, respaldos y sistema
 *.log
+*.dump
+*.dump.sha256
 .DS_Store
+/backups/
 
 # Skills locales de agentes
 /.agents/skills/frontend-design/

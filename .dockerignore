@@ -3,6 +3,9 @@
 .agents
 legacy
 specs
+backups
+*.dump
+*.dump.sha256
 *.md
 .env
 .env.*

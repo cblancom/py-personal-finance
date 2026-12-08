@@ -11,6 +11,7 @@ balance mes a mes.
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![CI](https://github.com/cblancom/py-personal-finance/actions/workflows/ci.yml/badge.svg)
 
 Aplicación de un solo usuario, pensada para ejecutarse en tu equipo. No incluye
 autenticación ni multiusuario y todos los importes se muestran en pesos
@@ -357,6 +358,11 @@ Comandos rápidos:
 | Calidad frontend | `cd frontend && npm run lint && npm run typecheck` |
 | Migraciones | `docker compose exec api uv run alembic upgrade head` |
 
+El CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta estas mismas
+comprobaciones, aplica migraciones sobre PostgreSQL, construye las imágenes de
+producción y prueba el ciclo de respaldo y restauración en cada push o pull
+request a `main`.
+
 El proyecto usa el flujo SDD: especificación → clarificación → plan → tareas →
 implementación → validación. Las reglas operativas están en
 [`AGENTS.md`](AGENTS.md) y los principios estables en
@@ -402,7 +408,8 @@ exponer la aplicación a Internet.
   datos financieros reales.
 - Las capturas de este README usan datos ficticios generados con
   `scripts/seed_demo.py`.
-- Para respaldar la base de datos, consulta
+- Los respaldos se pueden automatizar con `scripts/backup.sh` y restaurar con
+  `scripts/restore.sh`. Consulta
   [`docs/OPERACION.md`](docs/OPERACION.md#respaldo-de-producción).
 - `docker compose down` conserva los datos. `down -v` elimina el volumen y
   requiere autorización explícita.

@@ -177,6 +177,21 @@ npm run build
 
 Las pruebas del frontend simulan `fetch`; no requieren la API en ejecución.
 
+### Integración continua
+
+`.github/workflows/ci.yml` se ejecuta en cada push y pull request a `main`, y
+también manualmente con `workflow_dispatch`. Tiene tres trabajos:
+
+- **Backend**: levanta PostgreSQL 16, instala dependencias con `uv`, ejecuta
+  `ruff`, aplica migraciones y corre `pytest`.
+- **Frontend**: instala con `npm ci`, ejecuta lint, typecheck, pruebas y build.
+- **Producción y respaldos**: valida ambos Compose, levanta la entrega de
+  producción, carga datos de ejemplo, ejecuta el smoke test, crea un respaldo,
+  lo restaura y comprueba que los datos sobrevivieron.
+
+El badge de estado está en el README. Para reproducir el CI en local, usa los
+mismos comandos de las secciones anteriores.
+
 ## Migraciones
 
 Alembic es la única vía para modificar el esquema. La revisión base `0001` no

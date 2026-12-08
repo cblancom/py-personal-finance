@@ -33,6 +33,9 @@ project-root/
 ├── .env.example
 ├── .env.production.example
 ├── .dockerignore
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── specs/
 │   ├── README.md
 │   └── NNN-nombre-funcionalidad/
@@ -70,6 +73,8 @@ project-root/
 │   ├── demo/
 │   └── images/
 ├── scripts/
+│   ├── backup.sh
+│   ├── restore.sh
 │   ├── seed_demo.py
 │   └── smoke.sh
 └── docker/
@@ -154,6 +159,19 @@ python3 scripts/seed_demo.py
 ```
 
 El script usa la API en `http://127.0.0.1:3001` por defecto, se niega a ejecutarse si ya hay movimientos o pendientes y no debe usarse sobre datos reales. Consulta `docs/DESARROLLO.md` para las opciones.
+
+### Respaldos
+
+Con el Compose de producción levantado y `.env.production` configurado:
+
+```bash
+./scripts/backup.sh
+docker compose --env-file .env.production -f compose.prod.yaml stop api web migrate
+./scripts/restore.sh backups/py-personal-finance-YYYYMMDDTHHMMSSZ.dump
+docker compose --env-file .env.production -f compose.prod.yaml up -d
+```
+
+`backup.sh` crea un `.dump` verificado con checksum y aplica retención de 30 días por defecto. `restore.sh` es destructivo: exige confirmación y la API, web y migrate detenidos. Consulta `docs/OPERACION.md`.
 
 ### Verificación mínima antes de terminar una tarea
 

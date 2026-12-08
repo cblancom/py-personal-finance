@@ -123,18 +123,112 @@ autenticación quedan fuera del alcance.
 La entrega de producción conserva los datos en el volumen
 `py-personal-finance-prod_postgres_data`.
 
-Respaldo manual:
+### Respaldo automatizado
+
+`scripts/backup.sh` crea un respaldo en formato custom de PostgreSQL, lo verifica
+con `pg_restore --list` y guarda un checksum SHA-256 junto al archivo. Requiere
+que el Compose de producción esté levantado y `.env.production` configurado:
+
+```bash
+./scripts/backup.sh
+```
+
+El resultado queda en `backups/` por defecto:
+
+```text
+backups/
+├── py-personal-finance-20261207T030000Z.dump
+└── py-personal-finance-20261207T030000Z.dump.sha256
+```
+
+El script conserva los últimos **30 días** por defecto y elimina los respaldos
+más antiguos. Se puede configurar con variables de entorno:
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `ENV_FILE` | `.env.production` | Archivo de variables de producción |
+| `COMPOSE_FILE` | `compose.prod.yaml` | Compose de producción |
+| `DB_SERVICE` | `db` | Servicio de PostgreSQL en Compose |
+| `BACKUP_DIR` | `backups` | Directorio de respaldos |
+| `BACKUP_RETENTION_DAYS` | `30` | Días que se conservan los respaldos |
+| `BACKUP_PREFIX` | `py-personal-finance` | Prefijo de los archivos |
+
+El directorio `backups/` está ignorado por Git y por el contexto de Docker.
+
+#### Programar el respaldo
+
+Con `cron`, desde la raíz del repositorio:
+
+```cron
+0 3 * * * cd /ruta/a/py-personal-finance && ./scripts/backup.sh >> "$HOME/py-personal-finance-backup.log" 2>&1
+```
+
+También se puede usar un timer de systemd de usuario:
+
+```ini
+# ~/.config/systemd/user/py-personal-finance-backup.service
+[Unit]
+Description=Respaldo de Py Personal Finance
+
+[Service]
+Type=oneshot
+WorkingDirectory=/ruta/a/py-personal-finance
+ExecStart=/ruta/a/py-personal-finance/scripts/backup.sh
+```
+
+```ini
+# ~/.config/systemd/user/py-personal-finance-backup.timer
+[Unit]
+Description=Timer de respaldo de Py Personal Finance
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now py-personal-finance-backup.timer
+```
+
+Los respaldos locales no protegen contra la pérdida del disco. Copia
+periódicamente `backups/` a otro disco o a un almacenamiento externo, y guarda
+`.env.production` por separado en un lugar seguro.
+
+### Restauración
+
+Detén la API, la web y el servicio de migraciones antes de restaurar:
+
+```bash
+docker compose --env-file .env.production -f compose.prod.yaml stop api web migrate
+./scripts/restore.sh backups/py-personal-finance-20261207T030000Z.dump
+docker compose --env-file .env.production -f compose.prod.yaml up -d
+```
+
+`restore.sh` verifica el checksum (si existe), valida el archivo con
+`pg_restore --list`, pide escribir `RESTAURAR` y reemplaza los datos con
+`pg_restore --clean --if-exists`. En automatización se puede usar `--yes`, pero
+solo en un entorno controlado. Espera el formato custom generado por
+`backup.sh`; para un `.sql` plano, restáuralo manualmente con `psql`.
+
+Al volver a levantar la aplicación, el servicio `migrate` aplica las
+migraciones pendientes. Comprueba la restauración con:
+
+```bash
+WEB_PORT=3001 ./scripts/smoke.sh
+```
+
+### Respaldo manual
+
+Si no puedes usar el script:
 
 ```bash
 docker compose --env-file .env.production -f compose.prod.yaml exec -T db \
-  sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > respaldo.sql
-```
-
-La restauración se hace en un entorno controlado y con la API detenida:
-
-```bash
-cat respaldo.sql | docker compose --env-file .env.production -f compose.prod.yaml exec -T db \
-  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+  sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner --no-privileges' \
+  > respaldo.dump
 ```
 
 La exportación CSV/XLSX de la interfaz sirve como respaldo de movimientos, pero
